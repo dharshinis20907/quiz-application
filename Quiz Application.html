@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuizNest – Web & DSA Quiz App</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --surface2: #1e2330;
+    --border: #2a3045;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --text: #eef0f8;
+    --muted: #8890aa;
+    --success: #00d4aa;
+    --error: #ff6b6b;
+    --warn: #f5a623;
+    --radius: 14px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4{font-family:var(--font-head)}
+
+  /* NAV */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;background:var(--bg)}
+  .logo{font-family:var(--font-head);font-size:1.4rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-right{display:flex;gap:.75rem;align-items:center}
+  .nav-user{font-size:.85rem;color:var(--muted)}
+  .btn{padding:.55rem 1.2rem;border-radius:8px;border:none;cursor:pointer;font-family:var(--font-body);font-weight:500;font-size:.9rem;transition:.2s}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{opacity:.85}
+  .btn-accent2{background:var(--accent2);color:#0d0f14;font-weight:600}
+  .btn-accent2:hover{opacity:.85}
+  .btn-danger{background:var(--accent3);color:#fff}
+  .btn-danger:hover{opacity:.85}
+
+  /* PAGES */
+  .page{display:none;padding:2rem;max-width:960px;margin:0 auto}
+  .page.active{display:block;animation:fadeIn .35s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+  /* AUTH PAGES */
+  .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:80vh}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem 2rem;width:100%;max-width:420px}
+  .auth-card h2{font-size:1.6rem;margin-bottom:.4rem}
+  .auth-card p{color:var(--muted);font-size:.9rem;margin-bottom:1.8rem}
+  .form-group{margin-bottom:1.1rem}
+  .form-group label{display:block;font-size:.83rem;color:var(--muted);margin-bottom:.4rem;font-weight:500}
+  .form-group input{width:100%;padding:.65rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:.95rem;outline:none;transition:.2s}
+  .form-group input:focus{border-color:var(--accent)}
+  .auth-switch{text-align:center;font-size:.85rem;color:var(--muted);margin-top:1.2rem}
+  .auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none}
+  .status-msg{padding:.6rem 1rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;display:none}
+  .status-msg.success{background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.3);color:var(--success)}
+  .status-msg.error{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:var(--error)}
+
+  /* HOME */
+  .hero{text-align:center;padding:3rem 1rem 2rem}
+  .hero h1{font-size:3rem;font-weight:800;line-height:1.1;margin-bottom:1rem}
+  .hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{color:var(--muted);font-size:1.05rem;max-width:500px;margin:0 auto 2rem}
+  .subject-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:2rem}
+  .subject-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.8rem;cursor:pointer;transition:.25s;text-align:left}
+  .subject-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .subject-card .icon{font-size:2rem;margin-bottom:.8rem}
+  .subject-card h3{font-size:1.15rem;margin-bottom:.3rem}
+  .subject-card p{color:var(--muted);font-size:.85rem}
+  .badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600;margin-top:.6rem}
+  .badge-web{background:rgba(108,99,255,.2);color:#a09aff}
+  .badge-dsa{background:rgba(0,212,170,.15);color:var(--accent2)}
+
+  /* QUIZ */
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+  .quiz-info{display:flex;gap:1rem;align-items:center}
+  .progress-bar{width:100%;height:6px;background:var(--surface2);border-radius:3px;margin-bottom:2rem;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .4s ease}
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem}
+  .q-num{font-size:.8rem;color:var(--muted);font-weight:500;margin-bottom:.6rem}
+  .q-text{font-size:1.15rem;font-weight:600;margin-bottom:1.5rem;line-height:1.5}
+  .options{display:flex;flex-direction:column;gap:.75rem}
+  .option{padding:1rem 1.2rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:.2s;font-size:.95rem}
+  .option:hover{border-color:var(--accent);background:rgba(108,99,255,.08)}
+  .option.correct{border-color:var(--success);background:rgba(0,212,170,.12);color:var(--success)}
+  .option.wrong{border-color:var(--error);background:rgba(255,107,107,.12);color:var(--error)}
+  .option.selected{border-color:var(--accent)}
+  .quiz-nav{display:flex;justify-content:flex-end;margin-top:1.5rem}
+  .timer-badge{background:var(--surface2);border:1px solid var(--border);padding:.35rem .8rem;border-radius:20px;font-size:.85rem;font-family:var(--font-head)}
+  .timer-badge.warn{border-color:var(--warn);color:var(--warn)}
+
+  /* RESULT */
+  .result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center}
+  .score-circle{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 1.5rem;border:3px solid var(--accent)}
+  .score-circle .score-num{font-family:var(--font-head);font-size:2.5rem;font-weight:800}
+  .score-circle .score-label{font-size:.75rem;color:var(--muted)}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0;text-align:left}
+  .result-stat{background:var(--surface2);padding:1rem;border-radius:10px}
+  .result-stat .rs-label{font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+  .result-stat .rs-val{font-size:1.3rem;font-weight:700;font-family:var(--font-head)}
+
+  /* SECTIONS */
+  .section-title{font-size:1.5rem;font-weight:700;margin-bottom:.4rem}
+  .section-sub{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+  .info-card h4{margin-bottom:.5rem;font-size:1rem}
+  .info-card p{color:var(--muted);font-size:.85rem;line-height:1.6}
+  .tag{display:inline-block;padding:.15rem .55rem;border-radius:5px;font-size:.7rem;font-weight:600;margin:.2rem .1rem}
+  .tag-blue{background:rgba(108,99,255,.2);color:#a09aff}
+  .tag-green{background:rgba(0,212,170,.15);color:var(--accent2)}
+  .tag-red{background:rgba(255,107,107,.15);color:var(--error)}
+
+  /* API SECTION */
+  .api-demo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+  .api-output{background:var(--surface2);border-radius:8px;padding:1rem;margin-top:1rem;font-family:monospace;font-size:.82rem;line-height:1.7;min-height:80px;color:var(--accent2);overflow:auto}
+  .status-pill{display:inline-block;padding:.25rem .75rem;border-radius:20px;font-size:.78rem;font-weight:600}
+  .status-200{background:rgba(0,212,170,.15);color:var(--accent2)}
+  .status-404{background:rgba(255,107,107,.15);color:var(--error)}
+  .status-500{background:rgba(245,166,35,.15);color:var(--warn)}
+
+  /* AUTH DEMO */
+  .auth-demo-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
+  .token-display{background:var(--surface2);border-radius:8px;padding:.8rem 1rem;font-family:monospace;font-size:.78rem;color:var(--accent2);word-break:break-all;margin-top:.75rem}
+  .access-result{padding:.75rem 1rem;border-radius:8px;font-weight:600;font-size:.9rem;display:none;margin-top:.75rem}
+  .access-result.granted{background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.3);color:var(--success)}
+  .access-result.denied{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:var(--error)}
+
+  /* DEPLOY SECTION */
+  .deploy-steps{display:flex;flex-direction:column;gap:.75rem;margin-top:1rem}
+  .deploy-step{display:flex;align-items:flex-start;gap:1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+  .step-num{background:var(--accent);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;margin-top:.1rem}
+  .deploy-step h4{font-size:.95rem;margin-bottom:.25rem}
+  .deploy-step p{color:var(--muted);font-size:.83rem;line-height:1.5}
+
+  /* TABS */
+  .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+  .tab{padding:.5rem 1.1rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--font-body);font-size:.875rem;font-weight:500;transition:.2s}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab-content{display:none}
+  .tab-content.active{display:block;animation:fadeIn .25s ease}
+
+  /* CASE STUDY */
+  .flow-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+  .flow-step{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem 1rem;font-size:.83rem;font-weight:500}
+  .flow-arrow{color:var(--muted);font-size:1.1rem}
+
+  /* CODE BLOCK */
+  .code-block{background:var(--surface2);border-radius:10px;padding:1.2rem;font-family:monospace;font-size:.8rem;line-height:1.7;overflow:auto;color:#cdd6f4;border:1px solid var(--border)}
+  .kw{color:#cba6f7}.fn{color:#89b4fa}.str{color:#a6e3a1}.cm{color:#585b70}.num{color:#fab387}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.8rem 1.2rem;font-size:.875rem;z-index:9999;transform:translateY(60px);opacity:0;transition:.3s;max-width:300px}
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.s{border-left:3px solid var(--success)}
+  .toast.e{border-left:3px solid var(--error)}
+
+  /* MISC */
+  .divider{height:1px;background:var(--border);margin:2rem 0}
+  .chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:.25rem .75rem;font-size:.78rem;color:var(--muted);margin:.25rem}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .dot-green{background:var(--success)}
+  .dot-red{background:var(--error)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+  @media(max-width:600px){
+    .subject-cards,.info-grid,.grid-2,.result-grid{grid-template-columns:1fr}
+    .hero h1{font-size:2rem}
+    .page{padding:1.2rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">QuizNest</div>
+  <div class="nav-right">
+    <span class="nav-user" id="navUser" style="display:none"></span>
+    <button class="btn btn-ghost" id="navSignout" style="display:none" onclick="signOut()">Sign Out</button>
+    <button class="btn btn-primary" id="navSignin" onclick="showPage('signin')">Sign In</button>
+  </div>
+</nav>
+
+<!-- SIGN IN PAGE -->
+<div class="page active" id="p-signin">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to access your quizzes and track progress</p>
+      <div class="status-msg" id="si-msg"></div>
+      <div class="form-group"><label>Email address</label><input type="email" id="si-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="si-pass" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:.5rem" onclick="doSignIn()">Sign In</button>
+      <div class="auth-switch">Don't have an account? <a onclick="showPage('signup')">Create one</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN UP PAGE -->
+<div class="page" id="p-signup">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Create Account 🚀</h2>
+      <p>Join QuizNest and start testing your knowledge</p>
+      <div class="status-msg" id="su-msg"></div>
+      <div class="form-group"><label>Full name</label><input type="text" id="su-name" placeholder="Riya Sharma"/></div>
+      <div class="form-group"><label>Email address</label><input type="email" id="su-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="su-pass" placeholder="Min 6 characters"/></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:.5rem" onclick="doSignUp()">Create Account</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('signin')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page" id="p-home">
+  <div class="hero">
+    <h1>Test Your<br/><span>Web & DSA</span><br/>Knowledge</h1>
+    <p>Sharpen your skills with curated quizzes on Web Programming concepts and Data Structures & Algorithms.</p>
+  </div>
+  <div class="subject-cards">
+    <div class="subject-card" onclick="startQuiz('web')">
+      <div class="icon">🌐</div>
+      <h3>Web Programming</h3>
+      <p>HTML, CSS, JavaScript, REST APIs, HTTP, Authentication & more</p>
+      <span class="badge badge-web">10 Questions</span>
+    </div>
+    <div class="subject-card" onclick="startQuiz('dsa')">
+      <div class="icon">🧩</div>
+      <h3>Data Structures & Algorithms</h3>
+      <p>Arrays, Trees, Sorting, Graphs, Dynamic Programming & more</p>
+      <span class="badge badge-dsa">10 Questions</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <!-- TABS for assignment sections -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('api')">REST API Demo</button>
+    <button class="tab" onclick="switchTab('auth')">Authentication</button>
+    <button class="tab" onclick="switchTab('restsoap')">REST vs SOAP</button>
+    <button class="tab" onclick="switchTab('deploy')">Deployment</button>
+    <button class="tab" onclick="switchTab('casestudy')">Case Study</button>
+    <button class="tab" onclick="switchTab('code')">JS Code</button>
+  </div>
+
+  <!-- API TAB -->
+  <div class="tab-content active" id="tab-api">
+    <div class="section-title">REST API Integration</div>
+    <div class="section-sub">Live Fetch API demo — pulls trivia questions from a public API</div>
+    <div class="api-demo">
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-accent2" onclick="fetchAPI('success')">GET /questions (200 OK)</button>
+        <button class="btn btn-ghost" onclick="fetchAPI('fail')">GET /invalid (404)</button>
+        <button class="btn btn-ghost" style="border-color:var(--warn);color:var(--warn)" onclick="fetchAPI('server')">Simulate 500</button>
+        <span id="apiStatus"></span>
+      </div>
+      <div class="api-output" id="apiOutput">Click a button above to fetch data...</div>
+    </div>
+    <div style="margin-top:1rem" class="info-card">
+      <h4>How Fetch API works</h4>
+      <p>The Fetch API provides a JavaScript interface for making HTTP requests. It returns Promises, enabling async/await syntax. Responses include status codes: <strong style="color:var(--success)">200</strong> for success, <strong style="color:var(--error)">404</strong> for not found, <strong style="color:var(--warn)">500</strong> for server error.</p>
+    </div>
+  </div>
+
+  <!-- AUTH TAB -->
+  <div class="tab-content" id="tab-auth">
+    <div class="section-title">Authentication Concepts</div>
+    <div class="section-sub">Simulation of API Key and JWT token-based authentication</div>
+    <div class="grid-2">
+      <div class="auth-demo-box">
+        <h4 style="margin-bottom:.5rem">🔑 API Key Auth</h4>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:.75rem">Enter the correct API key to gain access. (Hint: try <code style="color:var(--accent2)">QUIZ-2024-KEY</code>)</p>
+        <input type="text" id="apiKeyInput" placeholder="Enter API Key" style="width:100%;padding:.6rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);outline:none"/>
+        <button class="btn btn-primary" style="margin-top:.6rem" onclick="checkAPIKey()">Verify Key</button>
+        <div class="access-result" id="apiKeyResult"></div>
+      </div>
+      <div class="auth-demo-box">
+        <h4 style="margin-bottom:.5rem">🪙 JWT Token Auth</h4>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:.75rem">Generate a simulated JWT token, then verify it to access protected resources.</p>
+        <button class="btn btn-accent2" onclick="generateJWT()">Generate JWT</button>
+        <button class="btn btn-ghost" style="margin-left:.5rem" onclick="verifyJWT()">Verify Token</button>
+        <div class="token-display" id="jwtDisplay">— No token generated yet —</div>
+        <div class="access-result" id="jwtResult"></div>
+      </div>
+    </div>
+    <div class="info-card" style="margin-top:1rem">
+      <h4>Authentication vs Authorization</h4>
+      <p><strong style="color:var(--text)">Authentication</strong> verifies who you are (login). <strong style="color:var(--text)">Authorization</strong> determines what you can access. JWT (JSON Web Token) contains a header, payload, and signature — it is stateless and ideal for REST APIs. API Keys are simpler but less secure for user-level auth.</p>
+    </div>
+  </div>
+
+  <!-- REST vs SOAP TAB -->
+  <div class="tab-content" id="tab-restsoap">
+    <div class="section-title">REST vs SOAP</div>
+    <div class="section-sub">Comparing the two dominant web service architectures</div>
+    <div class="info-grid">
+      <div class="info-card" style="border-color:rgba(108,99,255,.4)">
+        <h4 style="color:var(--accent)">REST (Representational State Transfer)</h4>
+        <p>Uses HTTP methods (GET, POST, PUT, DELETE). Data is exchanged in <strong style="color:var(--text)">JSON</strong> format — lightweight and human-readable. Stateless: each request is independent. Ideal for mobile apps, browsers, and microservices.</p>
+        <div style="margin-top:.75rem">
+          <span class="tag tag-green">JSON</span><span class="tag tag-blue">Stateless</span><span class="tag tag-blue">HTTP</span><span class="tag tag-green">Lightweight</span>
+        </div>
+      </div>
+      <div class="info-card" style="border-color:rgba(255,107,107,.3)">
+        <h4 style="color:var(--accent3)">SOAP (Simple Object Access Protocol)</h4>
+        <p>Uses <strong style="color:var(--text)">XML</strong> envelopes for message formatting. Has strict standards and built-in error handling. Supports WS-Security. Preferred in enterprise systems like banking and healthcare.</p>
+        <div style="margin-top:.75rem">
+          <span class="tag tag-red">XML</span><span class="tag tag-blue">Stateful</span><span class="tag tag-red">Verbose</span><span class="tag tag-blue">Secure</span>
+        </div>
+      </div>
+    </div>
+    <div class="info-card" style="margin-top:1rem">
+      <h4>📄 WSDL (Web Services Description Language)</h4>
+      <p>WSDL is an XML document that describes a SOAP web service — what operations it offers, what parameters they take, and where the service endpoint is located. It acts like a contract between client and server. REST doesn't use WSDL; it relies on documentation like Swagger/OpenAPI instead.</p>
+    </div>
+    <div class="info-card" style="margin-top:1rem">
+      <h4>Quick Comparison</h4>
+      <table style="width:100%;font-size:.83rem;border-collapse:collapse;margin-top:.5rem">
+        <tr style="color:var(--muted);border-bottom:1px solid var(--border)"><td style="padding:.5rem">Feature</td><td style="padding:.5rem">REST</td><td style="padding:.5rem">SOAP</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:.5rem;color:var(--muted)">Data Format</td><td style="padding:.5rem">JSON</td><td style="padding:.5rem">XML</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:.5rem;color:var(--muted)">Speed</td><td style="padding:.5rem">Faster</td><td style="padding:.5rem">Slower</td></tr>
+        <tr style="border-bottom:1px solid var(--border)"><td style="padding:.5rem;color:var(--muted)">Security</td><td style="padding:.5rem">HTTPS</td><td style="padding:.5rem">WS-Security</td></tr>
+        <tr><td style="padding:.5rem;color:var(--muted)">Use Case</td><td style="padding:.5rem">Web/Mobile</td><td style="padding:.5rem">Enterprise</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- DEPLOY TAB -->
+  <div class="tab-content" id="tab-deploy">
+    <div class="section-title">Deployment Workflow</div>
+    <div class="section-sub">From local code to live web app — the modern deployment pipeline</div>
+    <div class="deploy-steps">
+      <div class="deploy-step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>GitHub – Version Control</h4>
+          <p>Push your code to a GitHub repository. Track changes with commits, create branches for features, and collaborate via pull requests. GitHub Actions can automate testing on every push.</p>
+        </div>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Netlify / Vercel – Hosting & CI/CD</h4>
+          <p>Connect your GitHub repo to Netlify or Vercel. Every push to <code style="color:var(--accent2)">main</code> branch auto-deploys to a live URL. Preview deployments are created for pull requests automatically.</p>
+        </div>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Environment Variables – Secrets Management</h4>
+          <p>Never hardcode API keys in your code. Store them as environment variables (e.g. <code style="color:var(--accent2)">REACT_APP_API_KEY</code>). Set these in Netlify/Vercel dashboard. Access via <code style="color:var(--accent2)">process.env.VAR_NAME</code> in Node.js or <code style="color:var(--accent2)">import.meta.env</code> in Vite.</p>
+        </div>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">4</div>
+        <div>
+          <h4>Domain & HTTPS</h4>
+          <p>Vercel/Netlify provide a free subdomain and auto-configure SSL certificates via Let's Encrypt. Custom domains can be added in the dashboard and DNS records configured at your registrar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE STUDY TAB -->
+  <div class="tab-content" id="tab-casestudy">
+    <div class="section-title">Case Study: QuizNest Application</div>
+    <div class="section-sub">Real-world example of a quiz web application built with REST API integration</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>📋 Features</h4>
+        <ul style="color:var(--muted);font-size:.85rem;line-height:2;list-style:none">
+          <li>✅ User authentication (sign in / sign up)</li>
+          <li>✅ JWT session management</li>
+          <li>✅ REST API fetch for quiz questions</li>
+          <li>✅ Two subjects: Web & DSA</li>
+          <li>✅ Timer per question</li>
+          <li>✅ Instant feedback on answers</li>
+          <li>✅ Score calculation & review</li>
+          <li>✅ Responsive design</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>💡 Benefits</h4>
+        <ul style="color:var(--muted);font-size:.85rem;line-height:2;list-style:none">
+          <li>📈 Self-paced learning for students</li>
+          <li>🔒 Secure access with token auth</li>
+          <li>⚡ Fast JSON API for scalability</li>
+          <li>🌍 Accessible from any browser</li>
+          <li>📊 Instant result analysis</li>
+          <li>🔄 Easily extendable subjects</li>
+          <li>☁️ Cloud-deployable (Netlify/Vercel)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card" style="margin-top:1rem">
+      <h4>Application Flow</h4>
+      <div class="flow-wrap">
+        <div class="flow-step">User Registers</div><div class="flow-arrow">→</div>
+        <div class="flow-step">JWT Issued</div><div class="flow-arrow">→</div>
+        <div class="flow-step">Choose Subject</div><div class="flow-arrow">→</div>
+        <div class="flow-step">Fetch Questions (API)</div><div class="flow-arrow">→</div>
+        <div class="flow-step">Answer Quiz</div><div class="flow-arrow">→</div>
+        <div class="flow-step">View Result</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE TAB -->
+  <div class="tab-content" id="tab-code">
+    <div class="section-title">JavaScript Code Snippets</div>
+    <div class="section-sub">Core async/await and Fetch API patterns used in this project</div>
+    <div class="info-card" style="margin-bottom:1rem">
+      <h4>1. Fetch API with Async/Await</h4>
+      <div class="code-block" style="margin-top:.75rem">
+<span class="cm">// GET quiz questions from public API</span>
+<span class="kw">async function</span> <span class="fn">fetchQuestions</span>(subject) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> fetch(
+      <span class="str">`https://opentdb.com/api.php?amount=10&category=${subject}`</span>
+    );
+    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> Error(<span class="str">`HTTP ${res.status}`</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> res.json();
+    displayQuestions(data.results);
+  } <span class="kw">catch</span> (err) {
+    showError(err.message); <span class="cm">// 404 / 500 handling</span>
+  }
+}</div>
+    </div>
+    <div class="info-card" style="margin-bottom:1rem">
+      <h4>2. JWT Simulation</h4>
+      <div class="code-block" style="margin-top:.75rem">
+<span class="cm">// Simulated JWT generation (base64 encoded)</span>
+<span class="kw">function</span> <span class="fn">generateToken</span>(user) {
+  <span class="kw">const</span> header = btoa(JSON.stringify({ alg: <span class="str">"HS256"</span>, typ: <span class="str">"JWT"</span> }));
+  <span class="kw">const</span> payload = btoa(JSON.stringify({
+    sub: user.email,
+    name: user.name,
+    iat: Date.now(),
+    exp: Date.now() + <span class="num">3600000</span>
+  }));
+  <span class="kw">const</span> sig = btoa(<span class="str">"simulated-signature"</span>);
+  <span class="kw">return</span> <span class="str">`${header}.${payload}.${sig}`</span>;
+}
+
+<span class="cm">// Store token in memory (not localStorage)</span>
+sessionStorage.setItem(<span class="str">"token"</span>, generateToken(user));</div>
+    </div>
+    <div class="info-card">
+      <h4>3. Event Handling & Dynamic UI</h4>
+      <div class="code-block" style="margin-top:.75rem">
+<span class="cm">// Dynamic option rendering with event listeners</span>
+options.forEach((opt, i) => {
+  <span class="kw">const</span> btn = document.createElement(<span class="str">"button"</span>);
+  btn.textContent = opt;
+  btn.classList.add(<span class="str">"option"</span>);
+  btn.addEventListener(<span class="str">"click"</span>, () => {
+    <span class="kw">const</span> correct = opt === question.correct;
+    btn.classList.add(correct ? <span class="str">"correct"</span> : <span class="str">"wrong"</span>);
+    score += correct ? <span class="num">1</span> : <span class="num">0</span>;
+    <span class="fn">setTimeout</span>(nextQuestion, <span class="num">1200</span>);
+  });
+  optionsDiv.appendChild(btn);
+});</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="page" id="p-quiz">
+  <div class="quiz-header">
+    <div>
+      <h2 id="quizTitle" style="font-size:1.2rem">Quiz</h2>
+      <div style="color:var(--muted);font-size:.83rem" id="quizSubject"></div>
+    </div>
+    <div class="quiz-info">
+      <div class="timer-badge" id="timerBadge">⏱ 20s</div>
+      <button class="btn btn-ghost" onclick="showPage('home')">✕ Quit</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-num" id="qNum">Question 1 of 10</div>
+    <div class="q-text" id="qText">Loading...</div>
+    <div class="options" id="qOptions"></div>
+  </div>
+  <div class="quiz-nav"><button class="btn btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">Next →</button></div>
+</div>
+
+<!-- RESULT PAGE -->
+<div class="page" id="p-result">
+  <div class="result-card">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">out of 10</div>
+    </div>
+    <h2 id="resultTitle">Quiz Complete!</h2>
+    <p style="color:var(--muted);margin-top:.4rem;font-size:.9rem" id="resultMsg"></p>
+    <div class="result-grid">
+      <div class="result-stat"><div class="rs-label">Correct</div><div class="rs-val" id="rsCorrect" style="color:var(--success)">0</div></div>
+      <div class="result-stat"><div class="rs-label">Wrong</div><div class="rs-val" id="rsWrong" style="color:var(--error)">0</div></div>
+      <div class="result-stat"><div class="rs-label">Accuracy</div><div class="rs-val" id="rsAccuracy">0%</div></div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+      <button class="btn btn-primary" id="retryBtn" onclick="retryQuiz()">Try Again</button>
+      <button class="btn btn-ghost" onclick="showPage('home')">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+let users = JSON.parse(sessionStorage.getItem('qn_users')||'[]');
+let currentUser = JSON.parse(sessionStorage.getItem('qn_user')||'null');
+let currentToken = sessionStorage.getItem('qn_token')||null;
+let quizSubject = '';
+let questions = [];
+let qIndex = 0;
+let score = 0;
+let timer = null;
+let timeLeft = 20;
+let answered = false;
+let lastSubject = '';
+
+// ============ QUESTION BANKS ============
+const webQs = [
+  {q:"What does REST stand for?",opts:["Representational State Transfer","Remote Execution Standard Tool","Rapid Encoding Service Technology","Real-time Event Stream Transfer"],ans:"Representational State Transfer"},
+  {q:"Which HTTP method is used to retrieve data from a server?",opts:["POST","PUT","GET","DELETE"],ans:"GET"},
+  {q:"What status code indicates a successful HTTP response?",opts:["201","400","200","500"],ans:"200"},
+  {q:"Which HTTP status code means 'Not Found'?",opts:["401","403","500","404"],ans:"404"},
+  {q:"What does JWT stand for?",opts:["Java Web Toolkit","JSON Web Token","JavaScript Worker Thread","Joint Web Transfer"],ans:"JSON Web Token"},
+  {q:"What format does a REST API typically use to send/receive data?",opts:["XML","JSON","CSV","HTML"],ans:"JSON"},
+  {q:"Which tag is used to link an external CSS file in HTML?",opts:["<style>","<script>","<link>","<css>"],ans:"<link>"},
+  {q:"Which JavaScript method sends an HTTP request and returns a Promise?",opts:["XMLHttpRequest","axios()","fetch()","sendRequest()"],ans:"fetch()"},
+  {q:"What does CORS stand for in web development?",opts:["Cross-Origin Resource Sharing","Cross-Origin Request Standard","Content Origin Response Security","Central Object Routing System"],ans:"Cross-Origin Resource Sharing"},
+  {q:"Which keyword is used with async functions to wait for a Promise?",opts:["wait","then","defer","await"],ans:"await"}
+];
+const dsaQs = [
+  {q:"What is the time complexity of binary search?",opts:["O(n)","O(n²)","O(log n)","O(1)"],ans:"O(log n)"},
+  {q:"Which data structure uses LIFO (Last In, First Out)?",opts:["Queue","Linked List","Stack","Tree"],ans:"Stack"},
+  {q:"What is the worst-case time complexity of QuickSort?",opts:["O(n log n)","O(n)","O(log n)","O(n²)"],ans:"O(n²)"},
+  {q:"Which traversal visits nodes in Left-Root-Right order?",opts:["Preorder","Postorder","Inorder","Level-order"],ans:"Inorder"},
+  {q:"What data structure is used to implement BFS?",opts:["Stack","Heap","Queue","Tree"],ans:"Queue"},
+  {q:"What is the space complexity of a recursive Fibonacci algorithm?",opts:["O(1)","O(n)","O(log n)","O(n²)"],ans:"O(n)"},
+  {q:"Which sorting algorithm is stable and has O(n log n) average time?",opts:["QuickSort","Bubble Sort","Merge Sort","Selection Sort"],ans:"Merge Sort"},
+  {q:"In a max-heap, where is the largest element?",opts:["Leaf node","Root","Last node","Middle node"],ans:"Root"},
+  {q:"What is a hash collision?",opts:["When two values hash to different keys","When two different keys produce the same hash","When a hash table is full","When a key is deleted"],ans:"When two different keys produce the same hash"},
+  {q:"Which algorithm finds the shortest path in a weighted graph?",opts:["DFS","BFS","Dijkstra's","Floyd-Warshall"],ans:"Dijkstra's"}
+];
+
+// ============ AUTH ============
+function doSignIn() {
+  const email = document.getElementById('si-email').value.trim();
+  const pass = document.getElementById('si-pass').value;
+  const msg = document.getElementById('si-msg');
+  if (!email||!pass){showMsg(msg,'error','Please fill all fields');return;}
+  const found = users.find(u=>u.email===email&&u.pass===pass);
+  if(!found){showMsg(msg,'error','Invalid credentials. Try signing up!');return;}
+  loginUser(found);
+}
+function doSignUp() {
+  const name = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass = document.getElementById('su-pass').value;
+  const msg = document.getElementById('su-msg');
+  if(!name||!email||!pass){showMsg(msg,'error','Please fill all fields');return;}
+  if(pass.length<6){showMsg(msg,'error','Password must be at least 6 characters');return;}
+  if(users.find(u=>u.email===email)){showMsg(msg,'error','Email already registered');return;}
+  const user = {name,email,pass};
+  users.push(user);
+  sessionStorage.setItem('qn_users',JSON.stringify(users));
+  loginUser(user);
+}
+function loginUser(user) {
+  currentUser = user;
+  currentToken = generateToken(user);
+  sessionStorage.setItem('qn_user',JSON.stringify(user));
+  sessionStorage.setItem('qn_token',currentToken);
+  document.getElementById('navUser').textContent = '👤 '+user.name;
+  document.getElementById('navUser').style.display='inline';
+  document.getElementById('navSignout').style.display='inline';
+  document.getElementById('navSignin').style.display='none';
+  showToast('Welcome, '+user.name+'! 🎉','s');
+  showPage('home');
+}
+function signOut() {
+  currentUser=null; currentToken=null;
+  sessionStorage.removeItem('qn_user');
+  sessionStorage.removeItem('qn_token');
+  document.getElementById('navUser').style.display='none';
+  document.getElementById('navSignout').style.display='none';
+  document.getElementById('navSignin').style.display='inline';
+  showToast('Signed out successfully','s');
+  showPage('signin');
+}
+function generateToken(user) {
+  const h = btoa(JSON.stringify({alg:"HS256",typ:"JWT"}));
+  const p = btoa(JSON.stringify({sub:user.email,name:user.name,iat:Date.now(),exp:Date.now()+3600000}));
+  const s = btoa("qn-secret-sig");
+  return `${h}.${p}.${s}`;
+}
+
+// ============ PAGES ============
+function showPage(id) {
+  if(['home','quiz','result'].includes(id)&&!currentUser){
+    showToast('Please sign in first','e');
+    showPage('signin'); return;
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+}
+
+// ============ TABS ============
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`button[onclick="switchTab('${id}')"]`).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ============ API DEMO ============
+async function fetchAPI(type) {
+  const out = document.getElementById('apiOutput');
+  const status = document.getElementById('apiStatus');
+  out.textContent = 'Fetching...';
+  status.innerHTML = '';
+  await new Promise(r=>setTimeout(r,600));
+  if(type==='success'){
+    try {
+      const res = await fetch('https://opentdb.com/api.php?amount=3&type=multiple&category=18');
+      const data = await res.json();
+      status.innerHTML = '<span class="status-pill status-200">200 OK</span>';
+      if(data.results){
+        out.textContent = JSON.stringify(data.results.map(q=>({
+          question: q.question.replace(/&quot;/g,'"').replace(/&#039;/g,"'").substring(0,60)+'...',
+          category: q.category,
+          difficulty: q.difficulty
+        })),null,2);
+      } else { out.textContent = JSON.stringify(data,null,2); }
+    } catch(e) {
+      status.innerHTML = '<span class="status-pill status-404">Network Error</span>';
+      out.textContent = '// Using mock data (CORS or offline)\n'+JSON.stringify([{question:"What does API stand for?",category:"Web",difficulty:"easy"},{question:"Which HTTP method updates data?",category:"Web",difficulty:"medium"}],null,2);
+    }
+  } else if(type==='fail'){
+    status.innerHTML = '<span class="status-pill status-404">404 Not Found</span>';
+    out.textContent = JSON.stringify({error:true,status:404,message:"Resource not found. The endpoint /questions/invalid does not exist.",timestamp:new Date().toISOString()},null,2);
+  } else {
+    status.innerHTML = '<span class="status-pill status-500">500 Server Error</span>';
+    out.textContent = JSON.stringify({error:true,status:500,message:"Internal Server Error. The server encountered an unexpected condition.",timestamp:new Date().toISOString()},null,2);
+  }
+}
+
+// ============ AUTH DEMO ============
+function checkAPIKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const res = document.getElementById('apiKeyResult');
+  res.style.display='block';
+  if(key==='QUIZ-2024-KEY'){
+    res.className='access-result granted';
+    res.textContent='✅ Access Granted — Valid API Key detected';
+  } else {
+    res.className='access-result denied';
+    res.textContent='❌ Access Denied — Invalid API Key';
+  }
+}
+let generatedToken = null;
+function generateJWT() {
+  if(!currentUser){showToast('Sign in first','e');return;}
+  generatedToken = generateToken(currentUser);
+  document.getElementById('jwtDisplay').textContent = generatedToken;
+  document.getElementById('jwtResult').style.display='none';
+  showToast('Token generated!','s');
+}
+function verifyJWT() {
+  const res = document.getElementById('jwtResult');
+  res.style.display='block';
+  if(generatedToken){
+    try {
+      const parts = generatedToken.split('.');
+      const payload = JSON.parse(atob(parts[1]));
+      const expired = payload.exp < Date.now();
+      if(!expired){
+        res.className='access-result granted';
+        res.textContent='✅ Access Granted — Token valid for user: '+payload.name;
+      } else {
+        res.className='access-result denied';
+        res.textContent='❌ Token Expired — Please generate a new token';
+      }
+    } catch(e) {
+      res.className='access-result denied';
+      res.textContent='❌ Invalid token structure';
+    }
+  } else {
+    res.className='access-result denied';
+    res.textContent='❌ No token found — Generate one first';
+  }
+}
+
+// ============ QUIZ ============
+function startQuiz(subject) {
+  if(!currentUser){showToast('Please sign in','e');showPage('signin');return;}
+  quizSubject = subject;
+  lastSubject = subject;
+  questions = [...(subject==='web'?webQs:dsaQs)].sort(()=>Math.random()-.5);
+  qIndex=0; score=0; answered=false;
+  document.getElementById('quizTitle').textContent = subject==='web'?'🌐 Web Programming Quiz':'🧩 DSA Quiz';
+  document.getElementById('quizSubject').textContent = subject==='web'?'Units: HTML · CSS · JS · REST APIs · Authentication':'Units: Arrays · Trees · Sorting · Graphs · DP';
+  showPage('quiz');
+  loadQuestion();
+}
+function loadQuestion() {
+  if(qIndex>=questions.length){endQuiz();return;}
+  answered=false;
+  clearInterval(timer);
+  timeLeft=20;
+  const q = questions[qIndex];
+  document.getElementById('qNum').textContent=`Question ${qIndex+1} of ${questions.length}`;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('progressFill').style.width=((qIndex/questions.length)*100)+'%';
+  document.getElementById('nextBtn').style.display='none';
+  updateTimer();
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML='';
+  const shuffled = [...q.opts].sort(()=>Math.random()-.5);
+  shuffled.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className='option';
+    btn.textContent=opt;
+    btn.onclick=()=>selectAnswer(btn,opt,q.ans);
+    opts.appendChild(btn);
+  });
+  timer=setInterval(()=>{
+    timeLeft--;
+    updateTimer();
+    if(timeLeft<=0){clearInterval(timer);if(!answered)autoFail();}
+  },1000);
+}
+function updateTimer() {
+  const badge = document.getElementById('timerBadge');
+  badge.textContent='⏱ '+timeLeft+'s';
+  badge.className='timer-badge'+(timeLeft<=5?' warn':'');
+}
+function selectAnswer(btn,selected,correct) {
+  if(answered)return;
+  answered=true;
+  clearInterval(timer);
+  document.querySelectorAll('.option').forEach(o=>{
+    o.onclick=null;
+    if(o.textContent===correct)o.classList.add('correct');
+  });
+  if(selected===correct){score++;btn.classList.add('correct');}
+  else btn.classList.add('wrong');
+  document.getElementById('nextBtn').style.display='inline-block';
+}
+function autoFail() {
+  answered=true;
+  document.querySelectorAll('.option').forEach(o=>{
+    o.onclick=null;
+    if(o.textContent===questions[qIndex].ans)o.classList.add('correct');
+  });
+  document.getElementById('nextBtn').style.display='inline-block';
+  showToast("Time's up!",'e');
+}
+function nextQuestion() {
+  qIndex++;
+  if(qIndex>=questions.length)endQuiz();
+  else loadQuestion();
+}
+function endQuiz() {
+  clearInterval(timer);
+  document.getElementById('progressFill').style.width='100%';
+  const wrong = questions.length - score;
+  const pct = Math.round((score/questions.length)*100);
+  document.getElementById('scoreNum').textContent=score;
+  document.getElementById('rsCorrect').textContent=score;
+  document.getElementById('rsWrong').textContent=wrong;
+  document.getElementById('rsAccuracy').textContent=pct+'%';
+  const circle = document.getElementById('scoreCircle');
+  if(pct>=80)circle.style.borderColor='var(--success)';
+  else if(pct>=50)circle.style.borderColor='var(--warn)';
+  else circle.style.borderColor='var(--error)';
+  const msgs = [
+    {min:90,t:"Outstanding! 🏆",m:"You're a master of this subject!"},
+    {min:70,t:"Great Job! 🎉",m:"Solid understanding — keep it up!"},
+    {min:50,t:"Good Effort! 💪",m:"You're on the right track. Review and retry!"},
+    {min:0,t:"Keep Practicing! 📚",m:"Don't give up — every attempt makes you better!"}
+  ];
+  const msg = msgs.find(m=>pct>=m.min);
+  document.getElementById('resultTitle').textContent=msg.t;
+  document.getElementById('resultMsg').textContent=msg.m;
+  document.getElementById('retryBtn').textContent=`Retry ${quizSubject==='web'?'Web':'DSA'} Quiz`;
+  showPage('result');
+}
+function retryQuiz() { startQuiz(lastSubject); }
+
+// ============ UTILS ============
+function showMsg(el,type,txt) {
+  el.className='status-msg '+type;
+  el.textContent=txt;
+  el.style.display='block';
+}
+function showToast(msg,type) {
+  const t = document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast '+type+' show';
+  setTimeout(()=>t.className='toast',2800);
+}
+
+// ============ INIT ============
+if(currentUser){
+  document.getElementById('navUser').textContent='👤 '+currentUser.name;
+  document.getElementById('navUser').style.display='inline';
+  document.getElementById('navSignout').style.display='inline';
+  document.getElementById('navSignin').style.display='none';
+  showPage('home');
+}
+</script>
+</body>
+</html>
